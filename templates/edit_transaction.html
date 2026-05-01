@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0">Edit Transaction</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Amount (PKR)</label>
+                        <input type="number" name="amount" class="form-control" value="{{ transaction.amount }}" required step="0.01">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <input type="text" name="description" class="form-control" value="{{ transaction.description }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="Food" {% if transaction.category == 'Food' %}selected{% endif %}>Food</option>
+                            <option value="Salary" {% if transaction.category == 'Salary' %}selected{% endif %}>Salary</option>
+                            <option value="Rent" {% if transaction.category == 'Rent' %}selected{% endif %}>Rent</option>
+                            <option value="Transport" {% if transaction.category == 'Transport' %}selected{% endif %}>Transport</option>
+                            <option value="Other" {% if transaction.category == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Type</label>
+                        <select name="type" class="form-select">
+                            <option value="Expense" {% if transaction.type == 'Expense' %}selected{% endif %}>Expense</option>
+                            <option value="Income" {% if transaction.type == 'Income' %}selected{% endif %}>Income</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100">Update Now</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary w-100">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
