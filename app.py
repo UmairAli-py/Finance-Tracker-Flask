@@ -1,3 +1,4 @@
+import os  
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
@@ -8,7 +9,16 @@ app = Flask(__name__)
 
 # --- Configurations ---
 app.config['SECRET_KEY'] = 'dev-key-123'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///finance.db'
+
+
+basedir = os.path.abspath(os.path.dirname(__file__))
+
+
+if os.environ.get('VERCEL'):
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join('/tmp', 'finance.db')
+else:
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'instance', 'finance.db')
+
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # --- Database & Login Setup ---
@@ -21,6 +31,7 @@ login_manager.init_app(app)
 def load_user(user_id):
     return User.query.get(int(user_id))
 
+
 with app.app_context():
     db.create_all()
 
@@ -29,7 +40,6 @@ with app.app_context():
 @app.route('/')
 @login_required
 def dashboard():
-    # Sirf logged-in user ki transactions
     user_transactions = Transaction.query.filter_by(user_id=current_user.id).order_by(Transaction.date.desc()).all()
     
     total_income = sum(t.amount for t in user_transactions if t.type == 'Income')
@@ -101,7 +111,6 @@ def add_transaction():
 @login_required
 def edit_transaction(id):
     transaction = Transaction.query.get_or_404(id)
-    # Check karein ke user sirf apni transaction edit kare
     if transaction.user_id != current_user.id:
         return redirect(url_for('dashboard'))
 
